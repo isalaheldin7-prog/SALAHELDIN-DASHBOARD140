@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Journal Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        body { font-family: 'Cairo', sans-serif; background-color: #0a0a0b; color: white; overflow-x: hidden; }
+        .glass { background: #141416; border: 1px solid rgba(255,255,255,0.05); }
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+        .sidebar-item.active { background: rgba(34, 197, 94, 0.1); color: #22c55e; border-right: 4px solid #22c55e; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar" class="fixed inset-y-0 right-0 w-64 glass z-50 transform translate-x-full transition-transform duration-300 lg:translate-x-0">
+        <div class="p-6">
+            <h1 class="text-xl font-bold text-green-500 mb-8 flex items-center gap-2">
+                <i data-lucide="trending-up"></i> T-Journal Pro
+            </h1>
+            <nav class="space-y-2" id="nav-menu">
+                <button onclick="showPage('dashboard', this)" class="sidebar-item active w-full flex items-center gap-3 p-3 rounded-xl transition"><i data-lucide="layout-dashboard"></i> Dashboard</button>
+                <button onclick="showPage('add-trade', this)" class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition"><i data-lucide="plus-circle"></i> Add Trade</button>
+                <button onclick="showPage('history', this)" class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition"><i data-lucide="history"></i> History</button>
+                <button onclick="showPage('calendar', this)" class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition"><i data-lucide="calendar"></i> Calendar</button>
+                <button onclick="showPage('news', this)" class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition"><i data-lucide="newspaper"></i> News</button>
+                <button onclick="showPage('settings', this)" class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition"><i data-lucide="settings"></i> Settings</button>
+            </nav>
+        </div>
+    </div>
+
+    <main class="lg:mr-64 p-4 md:p-8">
+        <div class="flex justify-between items-center mb-8">
+            <button class="lg:hidden p-2 glass rounded-lg" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+            <div id="page-title" class="text-xl font-bold text-gray-400 uppercase tracking-widest">Dashboard</div>
+        </div>
+
+        <div id="dashboard" class="page-section active">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="glass p-6 rounded-2xl">
+                    <p class="text-gray-400 text-xs mb-1">Current Balance</p>
+                    <h3 id="dash-balance" class="text-2xl font-bold text-green-500">$100,000</h3>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <p class="text-gray-400 text-xs mb-1">Daily DD Remaining</p>
+                    <h3 id="dash-dd" class="text-2xl font-bold text-red-500">$5,000</h3>
+                </div>
+                <div class="glass p-6 rounded-2xl">
+                    <p class="text-gray-400 text-xs mb-1">Target Remaining</p>
+                    <h3 id="dash-target" class="text-2xl font-bold text-blue-500">$10,000</h3>
+                </div>
+            </div>
+            
+            <div class="glass p-6 rounded-3xl mb-8">
+                <h3 class="font-bold text-orange-500 mb-4 flex items-center gap-2 italic"><i data-lucide="zap"></i> أخبار عاجلة | Investing News</h3>
+                <div class="space-y-3" id="dash-news">
+                    <div class="p-3 bg-white/5 rounded-xl border-r-4 border-red-500 flex justify-between">
+                        <div><p class="text-sm font-bold">بيانات التضخم (CPI)</p><p class="text-[10px] text-gray-500">Consumer Price Index</p></div>
+                        <span class="text-red-500 font-bold text-xs">HIGH</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="add-trade" class="page-section">
+            <div class="glass rounded-3xl p-6">
+                <h3 class="text-xl font-bold mb-6">إضافة صفقة جديدة</h3>
+                <form id="trade-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div><label class="text-[10px] text-gray-500">1. التاريخ</label><input type="date" id="f-date" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">2. الزوج</label><input type="text" id="f-symbol" placeholder="XAUUSD" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">3. النوع</label><select id="f-type" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"><option>Buy</option><option>Sell</option></select></div>
+                    <div><label class="text-[10px] text-gray-500">4. اللوت</label><input type="number" id="f-lot" step="0.01" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">5. سعر الدخول</label><input type="number" id="f-entry" step="any" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">6. الاستوب لوز (SL)</label><input type="number" id="f-sl" step="any" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">7. سعر الخروج</label><input type="number" id="f-exit" step="any" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">8. التيك بروفيت (TP)</label><input type="number" id="f-tp" step="any" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-yellow-500 font-bold">9. RR (تلقائي)</label><div id="f-rr" class="p-2 text-sm font-bold text-green-500">0.00</div></div>
+                    <div><label class="text-[10px] text-green-500">10. P/L (تلقائي)</label><div id="f-pl-auto" class="p-2 text-sm font-bold">0.00</div></div>
+                    <div><label class="text-[10px] text-orange-500 font-bold italic">11. P/L يدوي (أولوية)</label><input type="number" id="f-pl-manual" class="w-full bg-black border border-orange-500/30 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">12. حالة الإغلاق</label><select id="f-status" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"><option value="TP">TP</option><option value="SL">SL</option><option value="BE">BE</option></select></div>
+                    <div class="md:col-span-2"><label class="text-[10px] text-gray-500">13. رابط الصفقة</label><input type="url" id="f-link" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">14. الاستراتيجية</label><input type="text" id="f-strategy" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">15. الجلسة</label><select id="f-session" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"><option>London</option><option>NY</option><option>Asia</option></select></div>
+                    <div><label class="text-[10px] text-gray-500">16. مدة الصفقة</label><input type="text" id="f-duration" placeholder="مثال: 30m" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">17. الحالة النفسية</label><input type="text" id="f-mood" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div><label class="text-[10px] text-gray-500">18. الالتزام بالخطة</label><select id="f-plan" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"><option>Yes</option><option>No</option></select></div>
+                    <div><label class="text-[10px] text-gray-500">19. عمولات / سواب</label><input type="number" id="f-comm" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm"></div>
+                    <div class="md:col-span-4"><label class="text-[10px] text-gray-500">20. ملاحظات</label><textarea id="f-notes" class="w-full bg-black border border-white/10 p-2 rounded-lg text-sm h-20"></textarea></div>
+                    
+                    <div class="md:col-span-4">
+                        <button type="button" onclick="saveTrade()" class="w-full bg-green-500 text-black font-bold py-3 rounded-xl hover:bg-green-600 transition">حفظ الصفقة في السجل</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="history" class="page-section">
+            <div class="glass rounded-2xl overflow-hidden">
+                <div class="p-4 border-b border-white/5 flex justify-between items-center">
+                    <h3 class="font-bold text-sm">سجل التداولات (التمرير أفقي)</h3>
+                    <button class="text-xs bg-white/5 px-3 py-1 rounded">Export CSV</button>
+                </div>
+                <div class="overflow-x-auto p-2">
+                    <table class="w-full text-right text-xs">
+                        <thead>
+                            <tr class="text-gray-500 border-b border-white/5">
+                                <th class="p-3">التاريخ</th><th class="p-3">الزوج</th><th class="p-3">P/L النهائي</th><th class="p-3">RR</th><th class="p-3">Status</th><th class="p-3">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+        let trades = JSON.parse(localStorage.getItem('trades')) || [];
+
+        // Sidebar Navigation Logic
+        function showPage(pageId, btn) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.getElementById('page-title').innerText = pageId.replace('-', ' ');
+            if (window.innerWidth < 1024) toggleSidebar();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('translate-x-full');
+        }
+
+        // Calculation Logic for Add Trade
+        const entryEl = document.getElementById('f-entry');
+        const slEl = document.getElementById('f-sl');
+        const exitEl = document.getElementById('f-exit');
+        const lotEl = document.getElementById('f-lot');
+        const rrEl = document.getElementById('f-rr');
+        const plAutoEl = document.getElementById('f-pl-auto');
+
+        function updateLiveCalc() {
+            const entry = parseFloat(entryEl.value) || 0;
+            const sl = parseFloat(slEl.value) || 0;
+            const exit = parseFloat(exitEl.value) || 0;
+            const lot = parseFloat(lotEl.value) || 0;
+            const type = document.getElementById('f-type').value;
+
+            if(entry && exit && lot) {
+                let pl = type === 'Buy' ? (exit - entry) * lot : (entry - exit) * lot;
+                plAutoEl.innerText = pl.toFixed(2);
+                plAutoEl.className = pl >= 0 ? "p-2 text-sm font-bold text-green-500" : "p-2 text-sm font-bold text-red-500";
+                
+                if(sl) {
+                    let risk = Math.abs(entry - sl);
+                    let reward = Math.abs(exit - entry);
+                    let rr = (reward / risk).toFixed(2);
+                    rrEl.innerText = `1:${rr}`;
+                }
+            }
+        }
+
+        [entryEl, slEl, exitEl, lotEl].forEach(el => el.addEventListener('input', updateLiveCalc));
+
+        // Save Trade Function
+        function saveTrade() {
+            const manualPL = document.getElementById('f-pl-manual').value;
+            const finalPL = manualPL !== "" ? parseFloat(manualPL) : parseFloat(plAutoEl.innerText);
+            
+            const newTrade = {
+                id: Date.now(),
+                date: document.getElementById('f-date').value,
+                symbol: document.getElementById('f-symbol').value,
+                pl: finalPL,
+                rr: rrEl.innerText,
+                status: document.getElementById('f-status').value
+            };
+
+            trades.push(newTrade);
+            localStorage.setItem('trades', JSON.stringify(trades));
+            renderData();
+            alert("تم حفظ الصفقة بنجاح!");
+            document.getElementById('trade-form').reset();
+        }
+
+        function deleteTrade(id) {
+            trades = trades.filter(t => t.id !== id);
+            localStorage.setItem('trades', JSON.stringify(trades));
+            renderData();
+        }
+
+        function renderData() {
+            // Update Dashboard
+            let totalPL = trades.reduce((sum, t) => sum + t.pl, 0);
+            document.getElementById('dash-balance').innerText = `$${(100000 + totalPL).toLocaleString()}`;
+            
+            // Update History
+            const body = document.getElementById('history-body');
+            body.innerHTML = trades.map(t => `
+                <tr class="border-b border-white/5">
+                    <td class="p-3">${t.date}</td>
+                    <td class="p-3 font-bold">${t.symbol}</td>
+                    <td class="p-3 ${t.pl >= 0 ? 'text-green-500' : 'text-red-500'} font-bold">$${t.pl.toFixed(2)}</td>
+                    <td class="p-3 text-yellow-500">${t.rr}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 bg-white/5 rounded">${t.status}</span></td>
+                    <td class="p-3"><button onclick="deleteTrade(${t.id})" class="text-red-500">حذف</button></td>
+                </tr>
+            `).join('');
+        }
+
+        renderData();
+    </script>
+</body>
+</html>
